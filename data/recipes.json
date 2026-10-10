@@ -1,0 +1,23 @@
+[
+  {
+    "id": "recipe_1",
+    "title": "Makaron z sosem pomidorowym",
+    "ingredients": ["makaron", "pomidory", "czosnek", "cebula", "oliwa"],
+    "time_minutes": 15,
+    "instructions": "1. Ugotuj makaron al dente. 2. Na oliwie zeszklij posiekaną cebulę i czosnek. 3. Dodaj pokrojone pomidory, zredukuj sos. 4. Wymieszaj z makaronem."
+  },
+  {
+    "id": "recipe_2",
+    "title": "Kurczak z ryżem i brokułami",
+    "ingredients": ["kurczak", "ryż", "brokuł", "sos sojowy"],
+    "time_minutes": 30,
+    "instructions": "1. Ugotuj ryż. 2. Pokrój kurczaka w kostkę i podsmaż na patelni z sosem sojowym. 3. Brokuła ugotuj na parze. 4. Podawaj razem."
+  },
+  {
+    "id": "recipe_3",
+    "title": "Szybka sałatka grecka",
+    "ingredients": ["pomidor", "ogórek", "ser feta", "oliwki", "oliwa"],
+    "time_minutes": 10,
+    "instructions": "1. Warzywa i ser pokrój w grubą kostkę. 2. Wrzuć do miski, dodaj oliwki. 3. Polej oliwą i dokładnie wymieszaj."
+  }
+]

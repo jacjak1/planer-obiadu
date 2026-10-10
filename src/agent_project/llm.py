@@ -120,3 +120,52 @@ class MockClient:
         if not self.responses:
             raise RuntimeError("Mock response queue is empty")
         return self.responses.popleft()
+
+
+class LocalClient:
+    def __init__(self, model: str = "qwen2.5:3b", max_tokens: int = 1024) -> None:
+        self.model = model
+        self.max_tokens = max_tokens
+        self.client = OpenAI(
+            api_key="ollama",
+            base_url="http://localhost:11434/v1",
+            timeout=60.0,
+            max_retries=1,
+        )
+
+    def complete(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        request: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0,
+            "max_tokens": self.max_tokens,
+        }
+        if tools:
+            request["tools"] = tools
+
+        started = time.perf_counter()
+        response = self.client.chat.completions.create(**request)
+        usage = response.usage.model_dump() if response.usage else {}
+        message = response.choices[0].message
+
+        return {
+            "text": message.content,
+            "tool_calls": [
+                {
+                    "id": call.id,
+                    "name": call.function.name,
+                    "arguments": call.function.arguments,
+                }
+                for call in message.tool_calls or []
+            ],
+            "finish_reason": response.choices[0].finish_reason,
+            "model": response.model,
+            "provider": "Ollama (Local)",
+            "retried_after": None,
+            "latency_ms": round((time.perf_counter() - started) * 1000),
+            "usage": usage,
+        }

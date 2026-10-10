@@ -26,15 +26,15 @@ Meeting 1.
 
 ## Project Brief
 
-- **Project title:**
-- **Intended user:**
-- **Problem and primary task:**
-- **Why an agent is appropriate:**
-- **Planned data:**
-- **Planned tools:**
-- **Planned visual input:**
-- **Success criteria:**
-- **Non-goals and safety boundaries:**
+- **Project title:** Dinner Planner (Planer Obiadu)
+- **Intended user:** A busy person who has some ingredients but little time. They want a quick recipe for a meal.
+- **Problem and primary task:** The user gives ingredients and time limit. The agent searches for a good recipe and gives cooking instructions.
+- **Why an agent is appropriate:** The agent uses tools to search a local database. It decides which recipe is the best for the user and tells them how to cook it.
+- **Planned data:** A local JSON file (`data/recipes.json`) with ingredients, time, and instructions.
+- **Planned tools:** `search_recipes(ingredients, max_time_mins)` and `get_recipe(recipe_id)`.
+- **Planned visual input:** Optional: user can send a photo of the fridge to recognize ingredients.
+- **Success criteria:** The agent gets the user's message, uses tools, and gives a formatted recipe.
+- **Non-goals and safety boundaries:** The agent does not order food online. It does not make medical diets. It only suggests recipes from the local database.
 
 Replace the empty fields above with your project definition and keep them
 current as the project develops.

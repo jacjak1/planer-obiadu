@@ -1,0 +1,97 @@
+Course overview
+·
+Next
+Your Goal
+Build a small program in which the model can choose an action, see its result, and decide what to do next. Choose one everyday problem and keep it small.
+If one model response can complete the task, the scope is not agentic enough for this project.
+Project Ideas
+You may use one of these ideas or adapt it to a topic you know:
+Dinner planner:
+inspect available ingredients, find matching recipes, compare cooking times, and propose a meal.
+Study planner:
+read deadlines, check available study time, and build a realistic plan for the week.
+Reading-list helper:
+find relevant articles, check what is already saved, and add only missing items.
+Expense checker:
+inspect transactions, find unusual expenses, and ask for clarification before assigning a category.
+Troubleshooting helper:
+read an error screenshot, inspect local documentation, and suggest the next diagnostic step.
+The topic is flexible. The important part is that
+a tool result changes the next decision
+.
+Start Here
+Create a repository from the
+course template
+with
+Use this template
+, clone it, and verify the setup:
+uv
+sync
+--locked
+cp
+.env.example .env
+uv run pytest
+Bring Codex or Claude Code if you already use one. Otherwise, install
+Antigravity CLI
+before the meeting.
+Check OpenRouter Access
+Add the individual course key supplied by the instructor to
+.env
+:
+MODEL_NAME=google/gemma-4-26b-a4b-it
+OPENROUTER_API_KEY=replace-with-your-individual-course-key
+Verify the connection from the repository root:
+uv run python
+-c
+'from agent_project.llm import OpenRouterClient; print(OpenRouterClient().complete([{"role": "user", "content": "Reply with exactly COURSE_READY"}])["text"])'
+The expected output is
+COURSE_READY
+. This live request uses a small amount of credit. The individual key works only with the course model and has a USD 2 limit for the whole course.
+Keep the key private:
+never commit
+.env
+, print the key, include it in a trace, or share it. Automated tests must use the mock client.
+Build This
+Describe the idea
+in
+README.md
+: who uses it, what they ask for, and what a good result looks like.
+Add a few example files or records
+for the program to inspect.
+Write one or two read-only Python functions
+that search or read this data. These are the agent’s first tools.
+Create the loop:
+ask the model what to do, run the chosen tool, return its result, and repeat.
+Stop the loop
+when the goal is complete, an error is clear, or the step limit is reached.
+Save a JSONL trace
+showing every decision, tool result, cost, and delay.
+In short:
+goal → choose a tool → check and run it → return the result → decide again or stop.
+Agent or Not?
+Example
+Counts?
+Why?
+One prompt produces the final answer
+No
+No observation changes a decision
+Fixed
+retrieve → generate
+pipeline
+No
+The next step is predetermined
+Tool result changes the model’s next action
+Yes
+The system observes and replans
+Example
+Follow the same decision pattern in a different domain. You do not need to use recipes or pantry data.
+What you learn:
+how to separate model decisions from application control and make an agent run visible, bounded, and reproducible.
+Checkpoint
+Before the next meeting, demonstrate one successful and one unsuccessful run. The repository should contain the project description, runnable loop, checks for tool requests, repeatable mock tests, setup instructions, and JSONL traces. Each trace records the model provider, tokens, cost, and response time.
+Useful Materials
+Antigravity CLI installation
+OpenRouter quickstart
+OpenRouter tool calling
+Gemma 4 26B A4B on OpenRouter
+ReAct paper
