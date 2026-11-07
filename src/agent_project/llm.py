@@ -123,12 +123,19 @@ class MockClient:
 
 
 class LocalClient:
-    def __init__(self, model: str = "qwen2.5:3b", max_tokens: int = 1024) -> None:
-        self.model = model
+    def __init__(
+        self,
+        model: str | None = None,
+        base_url: str | None = None,
+        max_tokens: int = 1024,
+    ) -> None:
+        load_dotenv()
+        self.model = model or os.getenv("LOCAL_MODEL", "qwen2.5:3b")
         self.max_tokens = max_tokens
+        url = base_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
         self.client = OpenAI(
             api_key="ollama",
-            base_url="http://localhost:11434/v1",
+            base_url=url,
             timeout=60.0,
             max_retries=1,
         )
@@ -150,6 +157,7 @@ class LocalClient:
         started = time.perf_counter()
         response = self.client.chat.completions.create(**request)
         usage = response.usage.model_dump() if response.usage else {}
+        usage.setdefault("cost", 0.0)
         message = response.choices[0].message
 
         return {

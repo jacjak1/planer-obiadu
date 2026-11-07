@@ -17,9 +17,9 @@
 The system is built locally with Python 3.12 managed by `uv`.
 
 - **Model Clients:**
-  - `OpenRouterClient`: Primary client for live course runs with the course model `google/gemma-4-26b-a4b-it`. Automatically logs cost, tokens, and latency.
-  - `LocalClient`: Optional client for offline development using local Ollama (`qwen2.5:3b`).
-  - `MockClient`: Deterministic client used in automated pytest test suite (`tests/test_agent.py`) so tests run without external dependencies or API consumption.
+  - `LocalClient`: Domyślny i główny klient projektu. Uruchamia model lokalnie przez Ollama (`qwen2.5:3b` na `http://localhost:11434/v1`). Zapewnia pełną prywatność, brak kosztów i działanie offline.
+  - `MockClient`: Deterministyczny klient wykorzystywany w testach jednostkowych pytest (`tests/test_agent.py`), umożliwiający powtarzalne testowanie pętli agenta bez uruchamiania serwera.
+  - `OpenRouterClient`: Opcjonalny klient sieciowy.
 - **Tool Request Validation:**
   - `validate_tool_call()` in `main.py` validates arguments before executing any tool (`search_recipes`, `get_recipe`). If malformed parameters are provided, the error is fed back to the model as a tool error.
 - **Bounded Agent Loop:**

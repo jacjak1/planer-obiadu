@@ -104,11 +104,12 @@ def validate_tool_call(
 
 
 def get_default_client() -> ModelClient:
-    """Wybiera klienta: OpenRouter (gdy skonfigurowany w .env) lub LocalClient."""
+    """Zwraca domyślnego lokalnego klienta Ollama (qwen2.5:3b).
+
+    Jeśli w .env jawnie włączono USE_OPENROUTER=true, używa OpenRouterClient.
+    """
     load_dotenv()
-    api_key = os.getenv("OPENROUTER_API_KEY")
-    model = os.getenv("MODEL_NAME")
-    if api_key and model and api_key != "replace-with-your-individual-course-key":
+    if os.getenv("USE_OPENROUTER", "").lower() in ("true", "1", "yes"):
         return OpenRouterClient()
     return LocalClient()
 
@@ -248,8 +249,8 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"\n[BŁĄD POŁĄCZENIA]: {exc}")
         print(
-            "\nAby uruchomić agenta na żywo, upewnij się, że:\n"
-            "  1. Podałeś OPENROUTER_API_KEY w .env (wymóg kursowy), LUB\n"
-            "  2. Masz aktywną lokalną usługę Ollama (model qwen2.5:3b).\n"
+            "\nAby uruchomić agenta lokalnie, upewnij się, że:\n"
+            "  1. Uruchomiłeś Ollamę ('ollama serve').\n"
+            "  2. Pobrałeś model ('ollama pull qwen2.5:3b').\n"
             "Wszystkie testy jednostkowe możesz uruchomić offline przez: uv run pytest"
         )
