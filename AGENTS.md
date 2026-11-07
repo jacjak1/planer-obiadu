@@ -13,11 +13,20 @@
 - **Success criteria:** The agent gets the user's message, uses `search_recipes`, gets details with `get_recipe`, and gives a formatted recipe in Polish.
 - **Non-goals and safety boundaries:** The agent does not order food online. It does not make medical diets. It only suggests recipes from the database.
 
-## System Design and Features
-The system is built locally without Docker. We use `uv` to manage packages.
+## System Design and Architecture
+The system is built locally with Python 3.12 managed by `uv`.
 
-- **Local Execution:** We run the model locally. We use Ollama with the `qwen2.5:3b` model from Hugging Face. This model is small and fast. We do not use slow "thinking" models.
-- **Model Client:** We wrote a `LocalClient` in `src/agent_project/llm.py`. It connects to local Ollama on `localhost:11434`. It works like the OpenAI API.
-- **Agent Loop:** The main file `src/agent_project/main.py` has a loop. It sends the user message to the model. We put a limit of 12 steps so it does not run forever.
-- **Tools:** When the model wants to use a tool, `main.py` runs the Python function from `src/agent_project/tools.py`. It sends the result back to the model.
-- **Future Work:** In the future, we will add caching to save time if we ask the same question again. We will also use RAG (vectors and cosine similarity) instead of simple JSON search.
+- **Model Clients:**
+  - `OpenRouterClient`: Primary client for live course runs with the course model `google/gemma-4-26b-a4b-it`. Automatically logs cost, tokens, and latency.
+  - `LocalClient`: Optional client for offline development using local Ollama (`qwen2.5:3b`).
+  - `MockClient`: Deterministic client used in automated pytest test suite (`tests/test_agent.py`) so tests run without external dependencies or API consumption.
+- **Tool Request Validation:**
+  - `validate_tool_call()` in `main.py` validates arguments before executing any tool (`search_recipes`, `get_recipe`). If malformed parameters are provided, the error is fed back to the model as a tool error.
+- **Bounded Agent Loop:**
+  - `main.py` runs a loop with a strict limit of 12 steps. It stops when the agent outputs a final text answer without tool calls, or if the step limit is reached.
+- **Observability and Traces:**
+  - All decisions, tool calls, and tool results are recorded in JSONL format via `append_trace()`.
+  - Checkpoint traces are stored in `evidence/run_success.jsonl` and `evidence/run_unsuccessful.jsonl`.
+- **Future Work:**
+  - Add image input support to inspect photos of the fridge.
+  - Add semantic search / RAG vector embeddings for recipes instead of keyword matching.

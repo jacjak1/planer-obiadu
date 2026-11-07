@@ -36,8 +36,11 @@ Meeting 1.
 - **Success criteria:** The agent gets the user's message, uses tools, and gives a formatted recipe.
 - **Non-goals and safety boundaries:** The agent does not order food online. It does not make medical diets. It only suggests recipes from the local database.
 
-Replace the empty fields above with your project definition and keep them
-current as the project develops.
+## Checkpoint 1 Demonstrations (Evidence)
+
+The project includes two recorded execution traces in `evidence/`:
+- `evidence/run_success.jsonl` — **Successful run:** The user provides ingredients (`makaron`, `pomidory`, `cebula`) and a 20-minute limit. The agent searches recipes with `search_recipes`, retrieves full instructions with `get_recipe`, and presents a complete recipe in Polish.
+- `evidence/run_unsuccessful.jsonl` — **Unsuccessful run:** The user provides ingredients not present in the database (`truskawki`, `musztarda`). The agent searches the database, observes the empty result, replans without calling `get_recipe`, and clearly informs the user that no suitable meal could be prepared with those constraints.
 
 ## Starter Code
 
@@ -80,9 +83,17 @@ and safety controls are intentionally left for you to design and implement.
 
 ## Commands
 
+Run repeatable mock tests and linter checks:
+
 ```bash
 uv run pytest
 uv run ruff check .
+```
+
+Run the agent:
+
+```bash
+uv run python -m agent_project.main
 ```
 
 Use the assignments published on the course website as the source of truth.
