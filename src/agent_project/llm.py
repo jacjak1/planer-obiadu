@@ -128,6 +128,7 @@ class LocalClient:
         model: str | None = None,
         base_url: str | None = None,
         max_tokens: int = 1024,
+        timeout: float = 180.0,
     ) -> None:
         load_dotenv()
         self.model = model or os.getenv("LOCAL_MODEL", "qwen2.5:3b")
@@ -136,7 +137,7 @@ class LocalClient:
         self.client = OpenAI(
             api_key="ollama",
             base_url=url,
-            timeout=60.0,
+            timeout=timeout,
             max_retries=1,
         )
 

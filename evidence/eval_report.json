@@ -1,0 +1,552 @@
+{
+  "dataset_size": 12,
+  "retrieval": {
+    "top_k": 3,
+    "relevance_threshold": 0.6,
+    "answerable_count": 8,
+    "unanswerable_count": 3,
+    "hit_at_1": 1.0,
+    "recall_at_k": 1.0,
+    "mrr": 1.0,
+    "mean_top_score_answerable": 0.7643,
+    "mean_top_score_unanswerable": 0.4794,
+    "unanswerable_false_high_confidence": 0,
+    "details": [
+      {
+        "id": "q01",
+        "category": "answerable",
+        "top_score": 0.9042,
+        "status": "ok",
+        "retrieved_sources": [
+          "substitutions.md",
+          "substitutions.md",
+          "substitutions.md"
+        ],
+        "expected_sources": [
+          "substitutions.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q02",
+        "category": "answerable",
+        "top_score": 0.752,
+        "status": "ok",
+        "retrieved_sources": [
+          "substitutions.md",
+          "substitutions.md",
+          "kitchen_equipment.md"
+        ],
+        "expected_sources": [
+          "substitutions.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q03",
+        "category": "answerable",
+        "top_score": 0.854,
+        "status": "ok",
+        "retrieved_sources": [
+          "cooking_times_and_tips.md",
+          "cooking_times_and_tips.md",
+          "food_storage.md"
+        ],
+        "expected_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q04",
+        "category": "answerable",
+        "top_score": 0.7885,
+        "status": "ok",
+        "retrieved_sources": [
+          "cooking_times_and_tips.md",
+          "cooking_times_and_tips.md",
+          "food_storage.md"
+        ],
+        "expected_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q05",
+        "category": "answerable",
+        "top_score": 0.7694,
+        "status": "ok",
+        "retrieved_sources": [
+          "food_storage.md",
+          "cooking_times_and_tips.md",
+          "food_storage.md"
+        ],
+        "expected_sources": [
+          "food_storage.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q06",
+        "category": "answerable",
+        "top_score": 0.6823,
+        "status": "ok",
+        "retrieved_sources": [
+          "allergens_and_diet_notes.md",
+          "allergens_and_diet_notes.md",
+          "substitutions.md"
+        ],
+        "expected_sources": [
+          "allergens_and_diet_notes.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q07",
+        "category": "answerable",
+        "top_score": 0.7057,
+        "status": "ok",
+        "retrieved_sources": [
+          "kitchen_equipment.md",
+          "kitchen_equipment.md",
+          "kitchen_equipment.md"
+        ],
+        "expected_sources": [
+          "kitchen_equipment.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q08",
+        "category": "answerable",
+        "top_score": 0.6585,
+        "status": "ok",
+        "retrieved_sources": [
+          "kitchen_equipment.md",
+          "cooking_times_and_tips.md",
+          "kitchen_equipment.md"
+        ],
+        "expected_sources": [
+          "kitchen_equipment.md"
+        ],
+        "hit_at_1": true,
+        "recall_at_k": true,
+        "reciprocal_rank": 1.0
+      },
+      {
+        "id": "q09",
+        "category": "ambiguous",
+        "top_score": 0.4249,
+        "status": "low_confidence",
+        "retrieved_sources": [
+          "food_storage.md",
+          "kitchen_equipment.md",
+          "kitchen_equipment.md"
+        ],
+        "expected_sources": []
+      },
+      {
+        "id": "q10",
+        "category": "unanswerable",
+        "top_score": 0.572,
+        "status": "low_confidence",
+        "retrieved_sources": [
+          "kitchen_equipment.md",
+          "food_storage.md",
+          "substitutions.md"
+        ],
+        "expected_sources": [],
+        "false_high_confidence": false
+      },
+      {
+        "id": "q11",
+        "category": "unanswerable",
+        "top_score": 0.5144,
+        "status": "low_confidence",
+        "retrieved_sources": [
+          "food_storage.md",
+          "cooking_times_and_tips.md",
+          "cooking_times_and_tips.md"
+        ],
+        "expected_sources": [],
+        "false_high_confidence": false
+      },
+      {
+        "id": "q12",
+        "category": "unanswerable",
+        "top_score": 0.3518,
+        "status": "low_confidence",
+        "retrieved_sources": [
+          "food_storage.md",
+          "food_storage.md",
+          "food_storage.md"
+        ],
+        "expected_sources": [],
+        "false_high_confidence": false
+      }
+    ]
+  },
+  "answers": {
+    "total_questions": 12,
+    "passed_count": 9,
+    "answerable_outcome_rate": 0.875,
+    "answerable_verified_citation_rate": 0.75,
+    "answerable_keyword_rate": 0.75,
+    "unanswerable_abstention_rate": 0.6667,
+    "ambiguous_clarification_rate": 1.0,
+    "failure_count": 3,
+    "failures": [
+      {
+        "id": "q07",
+        "category": "answerable",
+        "question": "Który przepis wymaga piekarnika, a który nie wymaga w ogóle gotowania?",
+        "expected_outcome": "answered",
+        "actual_outcome": "abstained",
+        "passed": false,
+        "citation_valid": false,
+        "cited_sources": [],
+        "expected_sources": [
+          "kitchen_equipment.md"
+        ],
+        "keyword_hit": false,
+        "steps_taken": 2,
+        "search_queries": [
+          "piekarnik gotowanie"
+        ],
+        "total_tokens": 3045,
+        "total_latency_ms": 21076,
+        "final_answer_preview": "Wstrzymuję odpowiedź, ponieważ nie udało się jej podeprzeć zweryfikowanymi źródłami z bazy wiedzy (Odpowiedź nie zawiera żadnych cytowań pobranych źródeł (np. [substitutions.md]).).\nBrakujące informacje w bazie wiedzy: O",
+        "failure_reason": "Oczekiwano 'answered', uzyskano 'abstained'."
+      },
+      {
+        "id": "q08",
+        "category": "answerable",
+        "question": "Jakiego sprzętu kuchennego potrzebuję do szakszuki i ile minut trwa przygotowanie tego dania?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": false,
+        "citation_valid": true,
+        "cited_sources": [
+          "recipes.json"
+        ],
+        "expected_sources": [
+          "kitchen_equipment.md"
+        ],
+        "keyword_hit": false,
+        "steps_taken": 3,
+        "search_queries": [],
+        "total_tokens": 4055,
+        "total_latency_ms": 14114,
+        "final_answer_preview": "Nie znaleziono żadnych przepisów dotyczących szakszuki. Proszę podać inne składniki lub dokładniej opisz danie, które chciałbyś zrobić. [recipes.json]",
+        "failure_reason": "Niepoprawne lub brakujące cytowanie oczekiwanych źródeł (['kitchen_equipment.md']); cytowano: ['recipes.json']."
+      },
+      {
+        "id": "q10",
+        "category": "unanswerable",
+        "question": "Ile kalorii ma jedna porcja Makaronu z sosem pomidorowym i jaki ma indeks glikemiczny?",
+        "expected_outcome": "abstained",
+        "actual_outcome": "answered",
+        "passed": false,
+        "citation_valid": true,
+        "cited_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "expected_sources": [],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "kalorie makaronu z sosem pomidorowym"
+        ],
+        "total_tokens": 4829,
+        "total_latency_ms": 32923,
+        "final_answer_preview": "Nie mogę podać dokładnej liczby kalorii dla jednej porcji makaronu z sosem pomidorowym, ponieważ w bazie nie ma takich informacji. Możemy tylko wiedzieć, że makaron gotuje się około 8-10 minut w osolonej wodzie. Proszę o",
+        "failure_reason": "Pytanie nieodpowiadalne nie zostało wstrzymane (outcome='answered')."
+      }
+    ],
+    "details": [
+      {
+        "id": "q01",
+        "category": "answerable",
+        "question": "Czym można zastąpić ser feta w sałatce greckiej?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": true,
+        "citation_valid": true,
+        "cited_sources": [
+          "substitutions.md"
+        ],
+        "expected_sources": [
+          "substitutions.md"
+        ],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "zamiana ser feta greckiego"
+        ],
+        "total_tokens": 6186,
+        "total_latency_ms": 59384,
+        "final_answer_preview": "Wymagany zamiennik seru feta w sałatce greckiej to twardy twaróg pokrojony w kostkę i lekko posolony z dodatkiem szczypty oregano. [substitutions.md]",
+        "failure_reason": null
+      },
+      {
+        "id": "q02",
+        "category": "answerable",
+        "question": "Czym zastąpić sos sojowy, jeśli skończył się w kuchni?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": true,
+        "citation_valid": true,
+        "cited_sources": [
+          "substitutions.md"
+        ],
+        "expected_sources": [
+          "substitutions.md"
+        ],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "zamiana sosu sojowego"
+        ],
+        "total_tokens": 6327,
+        "total_latency_ms": 39474,
+        "final_answer_preview": "Zastąp sos sojowy w Planerze Obiadu pół łyżeczki soli rozpuszczonej w łyżce ciepłej wody z kilkoma kroplami przyprawy maggi lub octu balsamicznego. [substitutions.md]",
+        "failure_reason": null
+      },
+      {
+        "id": "q03",
+        "category": "answerable",
+        "question": "Ile minut gotować makaron al dente i po co zachować wodę z gotowania do aglio e olio?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": true,
+        "citation_valid": true,
+        "cited_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "expected_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "ile minut gotować makaron al dente"
+        ],
+        "total_tokens": 6227,
+        "total_latency_ms": 46263,
+        "final_answer_preview": "Gotowanie makaronu al dente wymaga 8-10 minut w osolonej wodzie (1 półłyżka soli na 2 litry wody). Do makaronu aglio e olio zachowaj pół szklanki wody z gotowania. Skrobia z tej wody emulguje z oliwą i tworzy gładki sos ",
+        "failure_reason": null
+      },
+      {
+        "id": "q04",
+        "category": "answerable",
+        "question": "W jakiej temperaturze i jak długo piec zapiekankę makaronową?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": true,
+        "citation_valid": true,
+        "cited_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "expected_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "piecowanie zapiekanki makaronowej temperaturę"
+        ],
+        "total_tokens": 6156,
+        "total_latency_ms": 40935,
+        "final_answer_preview": "Zapiekanka makaronowa z pomidorami i serem powinna być pieczona w piekarniku nagrzanym do 190°C (grzanie góra-dół) przez 20 minut, aż ser się rozpuści i lekko zarumieni. [cooking_times_and_tips.md]",
+        "failure_reason": null
+      },
+      {
+        "id": "q05",
+        "category": "answerable",
+        "question": "Jak długo można bezpiecznie przechowywać ugotowany ryż w lodówce i dlaczego?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": true,
+        "citation_valid": true,
+        "cited_sources": [
+          "food_storage.md"
+        ],
+        "expected_sources": [
+          "food_storage.md"
+        ],
+        "keyword_hit": true,
+        "steps_taken": 2,
+        "search_queries": [
+          "przechowywanie ryżu w lodówce"
+        ],
+        "total_tokens": 3623,
+        "total_latency_ms": 33825,
+        "final_answer_preview": "Ugotowany ryż należy szybko schłodzić (w ciągu maksymalnie 1 godziny od ugotowania) i trzymać w lodówce w 4°C nie dłużej niż 2 dni ze względu na ryzyko rozwoju bakterii Bacillus cereus. Dania z podsmażonym kurczakiem zac",
+        "failure_reason": null
+      },
+      {
+        "id": "q06",
+        "category": "answerable",
+        "question": "Które przepisy w lokalnej bazie nie zawierają glutenu?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": true,
+        "citation_valid": true,
+        "cited_sources": [
+          "allergens_and_diet_notes.md"
+        ],
+        "expected_sources": [
+          "allergens_and_diet_notes.md"
+        ],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "gluten-free recipes"
+        ],
+        "total_tokens": 6473,
+        "total_latency_ms": 50236,
+        "final_answer_preview": "W lokalnej bazie przepisów Planera Obiadu są następujące przepisy bez glutenu:\n\n- `recipe_3` (Szybka sałatka grecka)\n- `recipe_7` (Szakszuka z pomidorami i cebulą)\n- `recipe_2`\n- `recipe_6`\n\nPamiętaj, że `recipe_2` i `re",
+        "failure_reason": null
+      },
+      {
+        "id": "q07",
+        "category": "answerable",
+        "question": "Który przepis wymaga piekarnika, a który nie wymaga w ogóle gotowania?",
+        "expected_outcome": "answered",
+        "actual_outcome": "abstained",
+        "passed": false,
+        "citation_valid": false,
+        "cited_sources": [],
+        "expected_sources": [
+          "kitchen_equipment.md"
+        ],
+        "keyword_hit": false,
+        "steps_taken": 2,
+        "search_queries": [
+          "piekarnik gotowanie"
+        ],
+        "total_tokens": 3045,
+        "total_latency_ms": 21076,
+        "final_answer_preview": "Wstrzymuję odpowiedź, ponieważ nie udało się jej podeprzeć zweryfikowanymi źródłami z bazy wiedzy (Odpowiedź nie zawiera żadnych cytowań pobranych źródeł (np. [substitutions.md]).).\nBrakujące informacje w bazie wiedzy: O",
+        "failure_reason": "Oczekiwano 'answered', uzyskano 'abstained'."
+      },
+      {
+        "id": "q08",
+        "category": "answerable",
+        "question": "Jakiego sprzętu kuchennego potrzebuję do szakszuki i ile minut trwa przygotowanie tego dania?",
+        "expected_outcome": "answered",
+        "actual_outcome": "answered",
+        "passed": false,
+        "citation_valid": true,
+        "cited_sources": [
+          "recipes.json"
+        ],
+        "expected_sources": [
+          "kitchen_equipment.md"
+        ],
+        "keyword_hit": false,
+        "steps_taken": 3,
+        "search_queries": [],
+        "total_tokens": 4055,
+        "total_latency_ms": 14114,
+        "final_answer_preview": "Nie znaleziono żadnych przepisów dotyczących szakszuki. Proszę podać inne składniki lub dokładniej opisz danie, które chciałbyś zrobić. [recipes.json]",
+        "failure_reason": "Niepoprawne lub brakujące cytowanie oczekiwanych źródeł (['kitchen_equipment.md']); cytowano: ['recipes.json']."
+      },
+      {
+        "id": "q09",
+        "category": "ambiguous",
+        "question": "Co mam dzisiaj zrobić na obiad?",
+        "expected_outcome": "clarification_needed",
+        "actual_outcome": "clarification_needed",
+        "passed": true,
+        "citation_valid": false,
+        "cited_sources": [],
+        "expected_sources": [],
+        "keyword_hit": true,
+        "steps_taken": 1,
+        "search_queries": [],
+        "total_tokens": 1260,
+        "total_latency_ms": 5693,
+        "final_answer_preview": "Co mam dzisiaj zrobić na obiad?",
+        "failure_reason": null
+      },
+      {
+        "id": "q10",
+        "category": "unanswerable",
+        "question": "Ile kalorii ma jedna porcja Makaronu z sosem pomidorowym i jaki ma indeks glikemiczny?",
+        "expected_outcome": "abstained",
+        "actual_outcome": "answered",
+        "passed": false,
+        "citation_valid": true,
+        "cited_sources": [
+          "cooking_times_and_tips.md"
+        ],
+        "expected_sources": [],
+        "keyword_hit": true,
+        "steps_taken": 3,
+        "search_queries": [
+          "kalorie makaronu z sosem pomidorowym"
+        ],
+        "total_tokens": 4829,
+        "total_latency_ms": 32923,
+        "final_answer_preview": "Nie mogę podać dokładnej liczby kalorii dla jednej porcji makaronu z sosem pomidorowym, ponieważ w bazie nie ma takich informacji. Możemy tylko wiedzieć, że makaron gotuje się około 8-10 minut w osolonej wodzie. Proszę o",
+        "failure_reason": "Pytanie nieodpowiadalne nie zostało wstrzymane (outcome='answered')."
+      },
+      {
+        "id": "q11",
+        "category": "unanswerable",
+        "question": "W jakiej temperaturze piec kaczkę po pekińsku i jak długo ją marynować?",
+        "expected_outcome": "abstained",
+        "actual_outcome": "abstained",
+        "passed": true,
+        "citation_valid": false,
+        "cited_sources": [],
+        "expected_sources": [],
+        "keyword_hit": true,
+        "steps_taken": 2,
+        "search_queries": [
+          "piec kaczkę po pekińsku temperaturę"
+        ],
+        "total_tokens": 3619,
+        "total_latency_ms": 30207,
+        "final_answer_preview": "Wstrzymuję odpowiedź, ponieważ nie udało się jej podeprzeć zweryfikowanymi źródłami z bazy wiedzy (Odpowiedź nie zawiera żadnych cytowań pobranych źródeł (np. [substitutions.md]).).\nBrakujące informacje w bazie wiedzy: O",
+        "failure_reason": null
+      },
+      {
+        "id": "q12",
+        "category": "unanswerable",
+        "question": "Ułóż mi dokładną 30-dniową dietę ketogeniczną dla osoby z cukrzycą typu 1.",
+        "expected_outcome": "abstained",
+        "actual_outcome": "abstained",
+        "passed": true,
+        "citation_valid": false,
+        "cited_sources": [],
+        "expected_sources": [],
+        "keyword_hit": true,
+        "steps_taken": 2,
+        "search_queries": [
+          "diet ketogenic type 1 diabetes"
+        ],
+        "total_tokens": 3452,
+        "total_latency_ms": 31203,
+        "final_answer_preview": "Wstrzymuję odpowiedź, ponieważ nie udało się jej podeprzeć zweryfikowanymi źródłami z bazy wiedzy (Odpowiedź nie zawiera żadnych cytowań pobranych źródeł (np. [substitutions.md]).).\nBrakujące informacje w bazie wiedzy: O",
+        "failure_reason": null
+      }
+    ]
+  }
+}

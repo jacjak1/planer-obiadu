@@ -19,5 +19,33 @@
     "ingredients": ["pomidor", "ogórek", "ser feta", "oliwki", "oliwa"],
     "time_minutes": 10,
     "instructions": "1. Warzywa i ser pokrój w grubą kostkę. 2. Wrzuć do miski, dodaj oliwki. 3. Polej oliwą i dokładnie wymieszaj."
+  },
+  {
+    "id": "recipe_4",
+    "title": "Makaron aglio e olio",
+    "ingredients": ["makaron", "czosnek", "oliwa"],
+    "time_minutes": 12,
+    "instructions": "1. Ugotuj makaron al dente. 2. Na patelni podgrzej oliwę i krótko podsmaż pokrojony w plasterki czosnek. 3. Wymieszaj makaron z oliwą i odrobiną wody z gotowania."
+  },
+  {
+    "id": "recipe_5",
+    "title": "Zapiekanka makaronowa z pomidorami i serem",
+    "ingredients": ["makaron", "pomidory", "cebula", "ser żółty", "oliwa"],
+    "time_minutes": 35,
+    "instructions": "1. Ugotuj makaron. 2. Podsmaż cebulę z pomidorami na oliwie. 3. Wymieszaj wszystko w naczyniu żaroodpornym, posyp startym serem i zapiekaj 20 minut w 190°C."
+  },
+  {
+    "id": "recipe_6",
+    "title": "Szybki ryż smażony z jajkiem",
+    "ingredients": ["ryż", "jajka", "cebula", "sos sojowy", "olej"],
+    "time_minutes": 15,
+    "instructions": "1. Podsmaż posiekaną cebulę na oleju. 2. Dodaj ugotowany ryż i sos sojowy, smaż 3 minuty. 3. Wbij jajka, energicznie wymieszaj aż się zetną i podawaj."
+  },
+  {
+    "id": "recipe_7",
+    "title": "Szakszuka z pomidorami i cebulą",
+    "ingredients": ["jajka", "pomidory", "cebula", "czosnek", "oliwa"],
+    "time_minutes": 20,
+    "instructions": "1. Podsmaż cebulę i czosnek na oliwie. 2. Dodaj pokrojone pomidory i duś 8 minut. 3. Zrób wgłębienia, wbij jajka i duś pod przykryciem do ścięcia białek."
   }
 ]

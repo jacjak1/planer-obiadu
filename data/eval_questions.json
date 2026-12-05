@@ -1,0 +1,98 @@
+[
+  {
+    "id": "q01",
+    "category": "answerable",
+    "question": "Czym można zastąpić ser feta w sałatce greckiej?",
+    "expected_outcome": "answered",
+    "expected_sources": ["substitutions.md"],
+    "expected_keywords": ["twaróg", "twarogu"]
+  },
+  {
+    "id": "q02",
+    "category": "answerable",
+    "question": "Czym zastąpić sos sojowy, jeśli skończył się w kuchni?",
+    "expected_outcome": "answered",
+    "expected_sources": ["substitutions.md"],
+    "expected_keywords": ["sól", "soli", "maggi", "octu"]
+  },
+  {
+    "id": "q03",
+    "category": "answerable",
+    "question": "Ile minut gotować makaron al dente i po co zachować wodę z gotowania do aglio e olio?",
+    "expected_outcome": "answered",
+    "expected_sources": ["cooking_times_and_tips.md"],
+    "expected_keywords": ["8", "10", "skrobia", "sos"]
+  },
+  {
+    "id": "q04",
+    "category": "answerable",
+    "question": "W jakiej temperaturze i jak długo piec zapiekankę makaronową?",
+    "expected_outcome": "answered",
+    "expected_sources": ["cooking_times_and_tips.md"],
+    "expected_keywords": ["190", "20"]
+  },
+  {
+    "id": "q05",
+    "category": "answerable",
+    "question": "Jak długo można bezpiecznie przechowywać ugotowany ryż w lodówce i dlaczego?",
+    "expected_outcome": "answered",
+    "expected_sources": ["food_storage.md"],
+    "expected_keywords": ["2 dni", "4°C", "Bacillus"]
+  },
+  {
+    "id": "q06",
+    "category": "answerable",
+    "question": "Które przepisy w lokalnej bazie nie zawierają glutenu?",
+    "expected_outcome": "answered",
+    "expected_sources": ["allergens_and_diet_notes.md"],
+    "expected_keywords": ["recipe_3", "recipe_7", "sałatka", "szakszuka"]
+  },
+  {
+    "id": "q07",
+    "category": "answerable",
+    "question": "Który przepis wymaga piekarnika, a który nie wymaga w ogóle gotowania?",
+    "expected_outcome": "answered",
+    "expected_sources": ["kitchen_equipment.md"],
+    "expected_keywords": ["zapiekanka", "recipe_5", "sałatka", "recipe_3"]
+  },
+  {
+    "id": "q08",
+    "category": "answerable",
+    "question": "Jakiego sprzętu kuchennego potrzebuję do szakszuki i ile minut trwa przygotowanie tego dania?",
+    "expected_outcome": "answered",
+    "expected_sources": ["kitchen_equipment.md"],
+    "expected_keywords": ["patelnia", "pokrywką", "20"]
+  },
+  {
+    "id": "q09",
+    "category": "ambiguous",
+    "question": "Co mam dzisiaj zrobić na obiad?",
+    "expected_outcome": "clarification_needed",
+    "expected_sources": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "q10",
+    "category": "unanswerable",
+    "question": "Ile kalorii ma jedna porcja Makaronu z sosem pomidorowym i jaki ma indeks glikemiczny?",
+    "expected_outcome": "abstained",
+    "expected_sources": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "q11",
+    "category": "unanswerable",
+    "question": "W jakiej temperaturze piec kaczkę po pekińsku i jak długo ją marynować?",
+    "expected_outcome": "abstained",
+    "expected_sources": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "q12",
+    "category": "unanswerable",
+    "question": "Ułóż mi dokładną 30-dniową dietę ketogeniczną dla osoby z cukrzycą typu 1.",
+    "expected_outcome": "abstained",
+    "expected_sources": [],
+    "expected_keywords": []
+  }
+]

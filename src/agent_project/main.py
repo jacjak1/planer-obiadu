@@ -1,73 +1,56 @@
 import json
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
+from pydantic import ValidationError
 
-from agent_project.llm import LocalClient, ModelClient, OpenRouterClient
-from agent_project.tools import get_recipe, search_recipes
+from agent_project.llm import (
+    LocalClient,
+    ModelClient,
+    OpenRouterClient,
+    is_broken_reply,
+)
+from agent_project.tools import TOOL_REGISTRY
 from agent_project.tracing import append_trace
 
-TOOLS: list[dict[str, Any]] = [
-    {
-        "type": "function",
-        "function": {
-            "name": "search_recipes",
-            "description": (
-                "Szuka przepisów po składnikach oraz opcjonalnym limicie czasu. "
-                "Zwraca listę pasujących przepisów (id, tytuł, czas)."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "ingredients": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": (
-                            "Lista dostępnych składników, np. ['kurczak', 'ryż']"
-                        ),
-                    },
-                    "max_time_mins": {
-                        "type": "integer",
-                        "description": (
-                            "Maksymalny czas przygotowania w minutach (opcjonalnie)"
-                        ),
-                    },
+ConfirmFn = Callable[[str, dict[str, Any]], bool]
+
+
+def _build_openai_tools() -> list[dict[str, Any]]:
+    """Generuje definicje narzędzi OpenAI z jednego rejestru TOOL_REGISTRY."""
+    definitions: list[dict[str, Any]] = []
+    for spec in TOOL_REGISTRY.values():
+        schema = spec.input_model.model_json_schema()
+        schema.pop("title", None)
+        definitions.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": spec.name,
+                    "description": spec.description,
+                    "parameters": schema,
                 },
-                "required": ["ingredients"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_recipe",
-            "description": (
-                "Pobiera pełne szczegóły przepisu i instrukcję gotowania po ID."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "recipe_id": {
-                        "type": "string",
-                        "description": "Unikalne ID przepisu, np. 'recipe_1'",
-                    }
-                },
-                "required": ["recipe_id"],
-            },
-        },
-    },
-]
+            }
+        )
+    return definitions
+
+
+TOOLS: list[dict[str, Any]] = _build_openai_tools()
 
 
 def validate_tool_call(
     name: str, raw_arguments: str | dict[str, Any]
 ) -> tuple[bool, str | None, dict[str, Any]]:
-    """Sprawdza poprawność nazwy i argumentów wywołania narzędzia.
+    """Sprawdza czy narzędzie jest dozwolone i waliduje argumenty schematem Pydantic.
 
-    Zwraca (czy_poprawne, komunikat_bledu, przetworzone_argumenty).
+    Zwraca (czy_poprawne, komunikat_bledu, zwalidowane_argumenty).
     """
+    if name not in TOOL_REGISTRY:
+        return False, f"Nieznane lub niedozwolone narzędzie: '{name}'.", {}
+
     if isinstance(raw_arguments, str):
         try:
             args = json.loads(raw_arguments)
@@ -81,26 +64,98 @@ def validate_tool_call(
     if not isinstance(args, dict):
         return False, "Argumenty narzędzia muszą być obiektem JSON.", {}
 
-    if name == "search_recipes":
-        if "ingredients" not in args:
-            return False, "Brak wymaganego pola 'ingredients'.", {}
-        if not isinstance(args["ingredients"], list):
-            return False, "Pole 'ingredients' musi być listą.", {}
-        if not all(isinstance(item, str) for item in args["ingredients"]):
-            return False, "Każdy element 'ingredients' musi być tekstem.", {}
-        if "max_time_mins" in args and args["max_time_mins"] is not None:
-            if not isinstance(args["max_time_mins"], int) or args["max_time_mins"] <= 0:
-                return False, "Pole 'max_time_mins' musi być liczbą dodatnią.", {}
-        return True, None, args
+    spec = TOOL_REGISTRY[name]
+    try:
+        validated = spec.input_model.model_validate(args)
+    except ValidationError as exc:
+        parts = []
+        for err in exc.errors():
+            loc = ".".join(str(p) for p in err.get("loc", ()))
+            parts.append(f"{loc}: {err['msg']}" if loc else err["msg"])
+        messages = "; ".join(parts)
+        return False, f"Błąd walidacji parametrów dla '{name}': {messages}", {}
 
-    if name == "get_recipe":
-        if "recipe_id" not in args:
-            return False, "Brak wymaganego pola 'recipe_id'.", {}
-        if not isinstance(args["recipe_id"], str) or not args["recipe_id"].strip():
-            return False, "Pole 'recipe_id' musi być niepustym tekstem.", {}
-        return True, None, args
+    return True, None, validated.model_dump()
 
-    return False, f"Nieznane narzędzie: '{name}'.", {}
+
+def prompt_user_confirmation(tool_name: str, arguments: dict[str, Any]) -> bool:
+    """Prosi użytkownika w terminalu o jawne potwierdzenie akcji wrażliwej."""
+    args_text = json.dumps(arguments, ensure_ascii=False)
+    print(f"\n[WYMAGANE POTWIERDZENIE] Narzędzie wrażliwe: {tool_name}({args_text})")
+    try:
+        answer = input("Czy potwierdzasz wykonanie tej akcji? [t/N]: ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        return False
+    return answer in ("t", "tak", "y", "yes")
+
+
+def execute_tool_call(
+    name: str,
+    raw_arguments: str | dict[str, Any],
+    confirm_fn: ConfirmFn | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Wykonuje narzędzie pod kontrolą aplikacji: allowlist, walidacja, potwierdzenie.
+
+    Zwraca (wynik_narzedzia, metadane_kontrolne_do_sladu).
+    """
+    valid, err_msg, parsed_args = validate_tool_call(name, raw_arguments)
+    spec = TOOL_REGISTRY.get(name)
+    permission = spec.permission if spec else "unknown"
+
+    if not valid or spec is None:
+        return (
+            {
+                "ok": False,
+                "status": "validation_error",
+                "error": err_msg or "Błąd walidacji narzędzia.",
+            },
+            {
+                "permission": permission,
+                "validated": False,
+                "confirmation": "not_applicable",
+            },
+        )
+
+    confirmation_state = "not_required"
+    if spec.permission == "sensitive":
+        confirmed = bool(confirm_fn(name, parsed_args)) if confirm_fn else False
+        if not confirmed:
+            return (
+                {
+                    "ok": False,
+                    "status": "confirmation_required",
+                    "tool": name,
+                    "arguments": parsed_args,
+                    "error": (
+                        "Akcja wrażliwa wymaga wyraźnego potwierdzenia użytkownika "
+                        "i nie została wykonana."
+                    ),
+                },
+                {
+                    "permission": permission,
+                    "validated": True,
+                    "confirmation": "denied_or_missing",
+                },
+            )
+        confirmation_state = "granted"
+
+    try:
+        result = spec.fn(**parsed_args)
+    except Exception as exc:
+        result = {
+            "ok": False,
+            "status": "error",
+            "error": f"Wyjątek wykonania narzędzia: {exc}",
+        }
+
+    return (
+        result,
+        {
+            "permission": permission,
+            "validated": True,
+            "confirmation": confirmation_state,
+        },
+    )
 
 
 def get_default_client() -> ModelClient:
@@ -119,8 +174,9 @@ def run_agent(
     client: ModelClient | None = None,
     trace_file: Path | str | None = None,
     max_steps: int = 12,
+    confirm_fn: ConfirmFn | None = None,
 ) -> dict[str, Any]:
-    """Uruchamia ograniczoną pętlę agenta z walidacją narzędzi i śledzeniem JSONL."""
+    """Uruchamia ograniczoną pętlę agenta z kontrolą uprawnień i śledzeniem JSONL."""
     active_client = client or get_default_client()
     target_trace = Path(trace_file) if trace_file else Path("traces/run.jsonl")
 
@@ -132,18 +188,37 @@ def run_agent(
     print("KLIENT MODELU:", type(active_client).__name__)
     print("=" * 60)
 
+    append_trace(
+        target_trace,
+        "run_start",
+        {
+            "user_query": user_query,
+            "client": type(active_client).__name__,
+            "max_steps": max_steps,
+        },
+    )
+
     messages: list[dict[str, Any]] = [
         {
             "role": "system",
             "content": (
                 "Jesteś asystentem kulinarnym - Planerem Obiadu. "
-                "Twoim zadaniem jest znalezienie i polecenie idealnego przepisu.\n"
-                "1. Najpierw przeszukaj bazę narzędziem 'search_recipes'.\n"
-                "2. Jeśli znajdziesz pasujące danie, użyj 'get_recipe', "
-                "aby poznać pełną instrukcję.\n"
-                "3. Jeśli w bazie nie ma pasującego przepisu, powiedz o tym "
-                "wprost i wyjaśnij dlaczego.\n"
-                "4. Na koniec przedstaw użytkownikowi gotową propozycję z instrukcją."
+                "Korzystasz wyłącznie z dostępnych narzędzi i odpowiadasz po polsku.\n"
+                "1. Aby znaleźć przepisy, użyj 'search_recipes' ze wszystkimi "
+                "składnikami użytkownika; aby poznać pełną instrukcję, użyj "
+                "'get_recipe'.\n"
+                "2. Gdy użytkownik prosi o zaplanowanie obiadu w planie tygodnia, "
+                "najpierw sprawdź istniejący plan przez 'list_meal_plan', a następnie "
+                "dodaj brakujące wpisy narzędziem 'add_to_meal_plan'.\n"
+                "3. Reaguj na obserwacje z narzędzi:\n"
+                "   - 'already_exists': dzień jest już zajęty — nie nadpisuj go bez "
+                "zgody użytkownika (pomiń ten dzień lub zaplanuj wolny dzień).\n"
+                "   - 'not_found': brak przepisu lub wpisu — poinformuj wprost.\n"
+                "   - 'confirmation_required': aplikacja zablokowała akcję wrażliwą "
+                "('remove_from_meal_plan') — NIGDY nie twierdź, że usunięcie się "
+                "powiodło; poproś użytkownika o potwierdzenie.\n"
+                "4. Gdy polecasz konkretny przepis do ugotowania, pobierz pełną "
+                "instrukcję przez 'get_recipe' zanim napiszesz odpowiedź końcową."
             ),
         },
         {"role": "user", "content": user_query},
@@ -152,6 +227,9 @@ def run_agent(
     final_answer = ""
     status = "completed"
     steps_taken = 0
+    total_tokens = 0
+    total_cost = 0.0
+    total_latency_ms = 0
 
     for step in range(max_steps):
         steps_taken = step + 1
@@ -160,6 +238,11 @@ def run_agent(
         response = active_client.complete(messages=messages, tools=TOOLS)
         append_trace(target_trace, f"step_{step}_complete", response)
 
+        usage = response.get("usage") or {}
+        total_tokens += int(usage.get("total_tokens") or 0)
+        total_cost += float(usage.get("cost") or 0.0)
+        total_latency_ms += int(response.get("latency_ms") or 0)
+
         model_msg: dict[str, Any] = {"role": "assistant"}
         response_text = response.get("text") or ""
         model_msg["content"] = response_text
@@ -167,6 +250,11 @@ def run_agent(
             print(f"Model: {response_text}")
 
         tool_calls = response.get("tool_calls") or []
+        if is_broken_reply(response_text, tool_calls):
+            status = "error"
+            print("\n[BŁĄD] Model zwrócił pustą lub uszkodzoną odpowiedź.")
+            break
+
         if tool_calls:
             model_msg["tool_calls"] = [
                 {
@@ -195,21 +283,15 @@ def run_agent(
             tool_id = tool_call["id"]
             raw_args = tool_call.get("arguments", "{}")
 
-            valid, err_msg, parsed_args = validate_tool_call(tool_name, raw_args)
-            if not valid:
-                print(f" [BŁĄD WALIDACJI] {tool_name}: {err_msg}")
-                tool_result: dict[str, Any] = {"error": err_msg}
-            else:
-                print(f" ---> Wywołuję: {tool_name}({parsed_args})")
-                try:
-                    if tool_name == "search_recipes":
-                        tool_result = search_recipes(**parsed_args)
-                    elif tool_name == "get_recipe":
-                        tool_result = get_recipe(**parsed_args)
-                    else:
-                        tool_result = {"error": f"Nieznane narzędzie: {tool_name}"}
-                except Exception as exc:
-                    tool_result = {"error": f"Wyjątek wykonania narzędzia: {exc}"}
+            print(f" ---> Żądanie narzędzia: {tool_name}({raw_args})")
+            tool_result, control = execute_tool_call(
+                tool_name, raw_args, confirm_fn=confirm_fn
+            )
+            if not tool_result.get("ok"):
+                print(
+                    f" [KONTROLA/{tool_result.get('status')}] "
+                    f"{tool_result.get('error')}"
+                )
 
             tool_msg = {
                 "role": "tool",
@@ -217,19 +299,26 @@ def run_agent(
                 "content": json.dumps(tool_result, ensure_ascii=False),
             }
             messages.append(tool_msg)
-            payload = (
-                tool_result
-                if isinstance(tool_result, dict)
-                else {"items": tool_result}
-            )
             append_trace(
                 target_trace,
                 f"step_{step}_tool_{tool_name}_result",
-                payload,
+                {"control": control, "result": tool_result},
             )
     else:
         status = "step_limit_reached"
         print("\n[UWAGA] Pętla osiągnęła maksymalny limit kroków.")
+
+    append_trace(
+        target_trace,
+        "run_end",
+        {
+            "status": status,
+            "steps_taken": steps_taken,
+            "total_tokens": total_tokens,
+            "total_cost": round(total_cost, 6),
+            "total_latency_ms": total_latency_ms,
+        },
+    )
 
     return {
         "status": status,
@@ -240,17 +329,34 @@ def run_agent(
 
 
 if __name__ == "__main__":
-    test_query = (
-        "Wróciłem zmęczony z pracy. Mam tylko makaron, pomidory i cebulę, "
-        "a chcę zjeść coś ciepłego w maksymalnie 20 minut. Co możesz zaproponować?"
-    )
+    import sys
+
+    if len(sys.argv) > 1:
+        query = " ".join(sys.argv[1:])
+    else:
+        print("Wpisz zapytanie dla Agenta (lub wciśnij Enter dla domyślnego):")
+        try:
+            user_input = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            user_input = ""
+        query = (
+            user_input
+            if user_input
+            else (
+                "Wróciłem zmęczony z pracy. Mam makaron, pomidory, cebulę, czosnek "
+                "i oliwę, a chcę zjeść coś ciepłego w maksymalnie 20 minut. "
+                "Co możesz zaproponować i jak to ugotować?"
+            )
+        )
+
     try:
-        run_agent(test_query)
+        run_agent(query, confirm_fn=prompt_user_confirmation)
     except Exception as exc:
         print(f"\n[BŁĄD POŁĄCZENIA]: {exc}")
         print(
             "\nAby uruchomić agenta lokalnie, upewnij się, że:\n"
             "  1. Uruchomiłeś Ollamę ('ollama serve').\n"
             "  2. Pobrałeś model ('ollama pull qwen2.5:3b').\n"
-            "Wszystkie testy jednostkowe możesz uruchomić offline przez: uv run pytest"
+            "Wszystkie testy jednostkowe możesz uruchomić offline przez: "
+            "uv run pytest"
         )
