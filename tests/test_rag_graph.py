@@ -452,3 +452,68 @@ def test_eval_dataset_meets_checkpoint_requirements() -> None:
     unanswerable = [q for q in questions if q["category"] == "unanswerable"]
     assert len(unanswerable) >= 3
 
+
+def test_retrieve_hides_low_confidence_chunks_and_prompts_second_search(
+    tmp_path: Path,
+) -> None:
+    embedder = _KeywordEmbedder()
+    docs_dir = tmp_path / "docs"
+    docs_dir.mkdir()
+    (docs_dir / "kitchen_equipment.md").write_text(
+        "# Sprzęt\n\n## Piekarnik\nZapiekanka wymaga piekarnik.", encoding="utf-8"
+    )
+    index_path = tmp_path / "rag_index.json"
+    build_index(docs_dir=docs_dir, index_path=index_path, embedder=embedder)
+
+    captured_tool_msgs: list[dict] = []
+
+    class _InspectingMockClient(MockClient):
+        def complete(self, messages, tools=None):
+            for msg in messages:
+                if msg.get("role") == "tool":
+                    captured_tool_msgs.append(json.loads(msg["content"]))
+            return super().complete(messages, tools)
+
+    client = _InspectingMockClient(
+        [
+            _mock_reply(
+                tool_calls=[
+                    {
+                        "id": "call_1",
+                        "name": "search_knowledge",
+                        "arguments": json.dumps({"query": "kaczka"}),
+                    }
+                ]
+            ),
+            _mock_reply(
+                tool_calls=[
+                    {
+                        "id": "call_2",
+                        "name": "search_knowledge",
+                        "arguments": json.dumps({"query": "piekarnik"}),
+                    }
+                ]
+            ),
+            _mock_reply(
+                text="Zapiekanka wymaga piekarnika [kitchen_equipment.md]."
+            ),
+        ]
+    )
+
+    res = run_rag_graph(
+        "Który przepis wymaga piekarnika?",
+        client=client,
+        trace_file=tmp_path / "second_search_hint.jsonl",
+        docs_dir=docs_dir,
+        index_path=index_path,
+        embedder=embedder,
+    )
+
+    assert res["outcome"] == "answered"
+    assert len(res["search_queries"]) == 2
+    first_obs = captured_tool_msgs[0]
+    assert first_obs["status"] == "low_confidence"
+    assert first_obs["results"] == []
+    assert "next_step_hint" in first_obs
+
+

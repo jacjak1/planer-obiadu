@@ -439,6 +439,11 @@ def build_rag_graph(
                 for c in result.get("results", [])
                 if float(c.get("score") or 0.0) >= relevance_threshold
             ]
+            below_threshold = [
+                {"chunk_id": c["chunk_id"], "source": c["source"], "score": c["score"]}
+                for c in result.get("results", [])
+                if float(c.get("score") or 0.0) < relevance_threshold
+            ]
             existing_ids = {c["chunk_id"] for c in state["retrieved_chunks"]}
             new_chunks = [
                 c for c in relevant_chunks if c["chunk_id"] not in existing_ids
@@ -454,10 +459,41 @@ def build_rag_graph(
                 )
             )
             retrieved_sources = sources_set
-            result["new_chunks_added"] = len(new_chunks)
-            result["searches_used"] = len(new_queries)
-            result["max_searches"] = state["max_searches"]
-            result["allowed_citations"] = [f"[{src}]" for src in sources_set]
+            searches_left = state["max_searches"] - len(new_queries)
+
+            tool_payload: dict[str, Any] = {
+                "ok": result["ok"],
+                "status": result["status"],
+                "query": result["query"],
+                "top_score": result["top_score"],
+                "threshold": relevance_threshold,
+                "results": relevant_chunks,
+                "below_threshold_count": len(below_threshold),
+                "new_chunks_added": len(new_chunks),
+                "searches_used": len(new_queries),
+                "max_searches": state["max_searches"],
+                "allowed_citations": [f"[{src}]" for src in sources_set],
+            }
+            if not relevant_chunks and searches_left > 0:
+                tool_payload["next_step_hint"] = (
+                    "Żaden fragment nie przekroczył progu pewności "
+                    f"({relevance_threshold}). Masz jeszcze {searches_left} "
+                    "wyszukiwanie: wywołaj 'search_knowledge' ponownie z "
+                    "pełniejszym, lepiej sformułowanym zapytaniem po polsku "
+                    "(użyj słów z pytania użytkownika), zanim się wstrzymasz."
+                )
+            elif relevant_chunks and searches_left > 0:
+                tool_payload["next_step_hint"] = (
+                    "Sprawdź, czy zwrócone fragmenty odpowiadają na WSZYSTKIE "
+                    "części pytania użytkownika. Jeśli brakuje informacji dla "
+                    "drugiej części pytania, wywołaj 'search_knowledge' ponownie "
+                    "z zapytaniem skupionym wyłącznie na brakującym wątku."
+                )
+            elif not retrieved_sources:
+                tool_payload["next_step_hint"] = (
+                    "Brak wiarygodnych fragmentów w bazie i wykorzystano limit "
+                    "wyszukiwań — wywołaj 'abstain' i nazwij brakujące dane."
+                )
 
         _trace(
             f"step_{state['steps_taken'] - 1}_retrieve",
@@ -466,14 +502,19 @@ def build_rag_graph(
                 "status": result.get("status"),
                 "top_score": result.get("top_score"),
                 "sources": [c["source"] for c in result.get("results", [])],
-                "new_chunks_added": result.get("new_chunks_added", 0),
+                "accepted_sources": (
+                    [c["source"] for c in relevant_chunks] if valid else []
+                ),
+                "new_chunks_added": len(new_chunks) if valid else 0,
             },
         )
 
         tool_msg = {
             "role": "tool",
             "tool_call_id": call["id"],
-            "content": json.dumps(result, ensure_ascii=False),
+            "content": json.dumps(
+                tool_payload if valid else result, ensure_ascii=False
+            ),
         }
         return {
             "messages": [*state["messages"], tool_msg],
@@ -732,8 +773,10 @@ def run_rag_graph(
         "przechowywanie, alergeny, sprzęt) wywołaj 'search_knowledge' z PEŁNYM "
         "pytaniem użytkownika. Jeśli pytanie dotyczy też czasu lub składników "
         "przepisu z bazy, możesz dodatkowo użyć 'get_recipe' lub 'search_recipes'.\n"
-        "3. Jeśli pierwsze wyszukiwanie nie zawiera odpowiedzi, spróbuj RAZ "
-        "jeszcze z przeformułowanym zapytaniem ('search_knowledge').\n"
+        "3. Jeśli pierwsze wyszukiwanie zwróci status 'low_confidence' (pusta "
+        "lista 'results') ALBO odpowie tylko na jedną część pytania "
+        "dwuczęściowego, OBOWIĄZKOWO wywołaj 'search_knowledge' DRUGI RAZ z "
+        "lepiej doprecyzowanym zapytaniem o brakującą informację.\n"
         "4. Jeśli pobrane fragmenty NIE odpowiadają na pytanie (np. kalorie, "
         "indeks glikemiczny, pieczenie kaczki, diety medyczne), NIE pisz "
         "odpowiedzi tekstowej — OBOWIĄZKOWO wywołaj narzędzie 'abstain' i "

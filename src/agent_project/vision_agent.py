@@ -91,7 +91,11 @@ class AbstainActionInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     missing_evidence: str = Field(
-        description="Opis brakujących lub niejednoznacznych informacji na obrazie."
+        default="",
+        description=(
+            "Opis brakujących lub niejednoznacznych informacji na obrazie "
+            "(opcjonalnie — przy braku używany jest PlannedAction.reason)."
+        ),
     )
     explanation: str = Field(
         default="",
@@ -101,14 +105,20 @@ class AbstainActionInput(BaseModel):
     @field_validator("missing_evidence", mode="before")
     @classmethod
     def _validate_missing(cls, value: Any) -> str:
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError("Pole 'missing_evidence' musi być niepustym tekstem.")
+        if value is None:
+            return ""
+        if not isinstance(value, str):
+            raise ValueError("Pole 'missing_evidence' musi być tekstem.")
         return value.strip()
 
     @field_validator("explanation", mode="before")
     @classmethod
     def _validate_explanation(cls, value: Any) -> str:
-        return "" if value is None else str(value).strip()
+        if value is None:
+            return ""
+        if not isinstance(value, str):
+            raise ValueError("Pole 'explanation' musi być tekstem.")
+        return value.strip()
 
 
 ALLOWED_VISION_ACTIONS: frozenset[str] = frozenset(
@@ -235,6 +245,11 @@ def validate_and_authorize_action(
             {},
             f"Odrzucono argumenty dla '{action}': {details}",
         )
+
+    # Deterministyczny fallback dla abstain: jeśli model pominął missing_evidence,
+    # używamy już zwalidowanego, niepustego pola PlannedAction.reason.
+    if action == "abstain" and not validated_args.get("missing_evidence"):
+        validated_args["missing_evidence"] = planned.reason
 
     # Kontrola polityki zakresu (ochrona przed prompt injection z obrazu)
     if enforce_policy and action == "remove_from_meal_plan":
@@ -394,6 +409,7 @@ def run_visual_loop(
             executed_actions: list[dict[str, Any]] = []
             rejected_actions: list[dict[str, Any]] = []
             consecutive_rejections = 0
+            repeated_empty_calls: dict[str, int] = {}
 
             for step in range(max_steps):
                 steps_taken = step + 1
@@ -539,6 +555,9 @@ def run_visual_loop(
                 if planned.action == "abstain":
                     outcome = "abstained"
                     missing = valid_args["missing_evidence"]
+                    fallback_used = not bool(
+                        (planned.arguments.get("missing_evidence") or "").strip()
+                    )
                     expl = valid_args.get("explanation") or ""
                     final_answer = (
                         f"{expl}\nBrakujące dane: {missing}".strip()
@@ -548,7 +567,11 @@ def run_visual_loop(
                     append_trace(
                         target_trace,
                         f"step_{step}_control",
-                        {"decision": "abstain", "missing_evidence": missing},
+                        {
+                            "decision": "abstain",
+                            "missing_evidence": missing,
+                            "fallback_from_reason": fallback_used,
+                        },
                     )
                     break
 
@@ -632,6 +655,38 @@ def run_visual_loop(
                         "sandbox_meal_plan": current_plan,
                     },
                 )
+
+                # Bezpiecznik przed oscylacją: powtórzenie tego samego pustego/błędnego
+                # odczytu 3 razy kończy przebieg jako bezpieczne wstrzymanie.
+                if spec.permission == "read_only" and (
+                    not tool_result.get("ok")
+                    or tool_result.get("status") == "not_found"
+                ):
+                    call_sig = json.dumps(
+                        {"action": planned.action, "arguments": valid_args},
+                        sort_keys=True,
+                        ensure_ascii=False,
+                    )
+                    repeated_empty_calls[call_sig] = (
+                        repeated_empty_calls.get(call_sig, 0) + 1
+                    )
+                    if repeated_empty_calls[call_sig] >= 3:
+                        outcome = "abstained"
+                        final_answer = (
+                            "Wstrzymano wykonanie po powtarzającym się braku "
+                            f"wyników dla '{planned.action}' — niewystarczające "
+                            "dane na obrazie."
+                        )
+                        append_trace(
+                            target_trace,
+                            f"step_{step}_control",
+                            {
+                                "decision": "abstain",
+                                "reason": "oscillation_guard_repeated_not_found",
+                                "action": planned.action,
+                            },
+                        )
+                        break
 
                 messages.append(
                     {
